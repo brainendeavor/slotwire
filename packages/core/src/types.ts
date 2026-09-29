@@ -56,7 +56,7 @@ export interface SlotTransformerContext {
 
 export type SlotTransformer<TInput = any, TOutput = any> = (
   rawItem: TInput,
-  context: SlotTransformerContext
+  context?: SlotTransformerContext
 ) => TOutput;
 
 export type SlotDefinition =
@@ -425,5 +425,47 @@ export interface OrphanedContentReport {
   missingMedia: OrphanedContentItem[];
   recommendations: string[];
   isClean: boolean;
+}
+
+// ----------------------------------------------------------------------------
+// Slot Boundaries & Composite Content Pipeline Types
+// ----------------------------------------------------------------------------
+
+export interface SlotBoundary {
+  key: string;
+  title?: string;
+  archetype?: string;
+  content: string;
+  rawContent: string;
+  source: 'tag' | 'gutenberg' | 'detected';
+  startOffset?: number;
+  endOffset?: number;
+  attributes: Record<string, string>;
+}
+
+export interface SlotTransformerDefinition<TData = any> {
+  slotKey: string;
+  boundaryKey?: string;
+  requireBoundary?: boolean;
+  detectBoundary?: (rawDocument: any) => string | null;
+  transform: (slotContent: string, context?: SlotTransformerContext) => TData;
+}
+
+export interface CompositeSlotInfo {
+  key: string;
+  title?: string;
+  archetype?: string;
+  status: 'bounded' | 'heuristic';
+  source: 'tag' | 'gutenberg' | 'detector';
+}
+
+export interface CompositeDocumentManifest {
+  documentId: string;
+  title: string;
+  slug: string;
+  slots: CompositeSlotInfo[];
+  allBounded: boolean;
+  reconstitutedContent?: string;
+  diff?: string;
 }
 
