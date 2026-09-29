@@ -28,6 +28,18 @@ export function slotwire(options) {
                             entrypoint: fileURLToPath(new URL('./endpoints/revalidate.js', import.meta.url)),
                         });
                     }
+                    if (endpoints.slots !== false) {
+                        injectRoute({
+                            pattern: '/api/slotwire/slots',
+                            entrypoint: fileURLToPath(new URL('./endpoints/slots.js', import.meta.url)),
+                        });
+                    }
+                    if (endpoints.exportComposite !== false) {
+                        injectRoute({
+                            pattern: '/api/slotwire/export-composite',
+                            entrypoint: fileURLToPath(new URL('./endpoints/export-composite.js', import.meta.url)),
+                        });
+                    }
                 }
                 if (updateConfig) {
                     const packageDir = fileURLToPath(new URL('..', import.meta.url));

@@ -555,6 +555,123 @@ export const INSPECTOR_CSS = `
   .slotwire-hide-overlays .sw-ghost-explainer-box {
     display: none !important;
   }
+
+  /* Composite Slot Matrix Styles */
+  .sw-composite-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto !important;
+    padding-right: 4px;
+    font-size: 11px;
+    scrollbar-width: thin;
+    scrollbar-color: #27272a transparent;
+  }
+  .sw-composite-pane::-webkit-scrollbar {
+    width: 4px;
+  }
+  .sw-composite-pane::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 4px;
+  }
+  .sw-composite-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #27272a;
+  }
+  .sw-composite-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sw-composite-card {
+    background: #141417;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sw-composite-doc-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    color: #f4f4f5;
+  }
+  .sw-composite-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+  .sw-composite-table th {
+    text-align: left;
+    color: #71717a;
+    font-weight: 600;
+    padding: 4px 6px;
+    border-bottom: 1px solid #27272a;
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+  .sw-composite-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #1f1f23;
+    color: #e4e4e7;
+    vertical-align: middle;
+  }
+  .sw-composite-table tr:last-child td {
+    border-bottom: none;
+  }
+  .sw-badge-bounded {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 9999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .sw-badge-heuristic {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 9999px;
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .sw-composite-actions {
+    display: flex;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #1f1f23;
+    flex-wrap: wrap;
+  }
+  .sw-diff-box {
+    background: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 6px;
+    padding: 8px;
+    color: #a1a1aa;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    max-height: 140px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 4px 0 0 0;
+  }
 `;
 
 export function renderInspectorHtml(options: InspectorOptions = {}) {
@@ -617,6 +734,13 @@ export function renderInspectorHtml(options: InspectorOptions = {}) {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span>Telemetry</span>
         </button>
+        ${provider === 'wordpress' || provider.includes('wp') ? `
+        <button class="sw-tab-btn" data-sw-tab="composite">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          <span>Composite Matrix</span>
+          <span id="sw-tab-composite-badge" class="sw-tab-badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">WP</span>
+        </button>
+        ` : ''}
       </div>
 
       <!-- Tab Pane 1: Editorial Slots View (Default) -->
@@ -736,6 +860,28 @@ export function renderInspectorHtml(options: InspectorOptions = {}) {
           </button>
         </div>
       </div>
+
+      ${provider === 'wordpress' || provider.includes('wp') ? `
+      <!-- Tab Pane 3: WordPress Composite Slot Matrix -->
+      <div id="sw-tab-pane-composite" class="sw-tab-pane">
+        <div class="sw-composite-pane">
+          <div class="sw-composite-header">
+            <div>
+              <div style="font-weight:700; font-size:12px; color:#f4f4f5;">Composite Slot Matrix</div>
+              <div style="font-size:10px; color:#71717a;">Explicit boundary tags & cut/paste migration triage</div>
+            </div>
+            <a href="/api/slotwire/export-composite?format=zip" class="sw-btn" id="sw-btn-download-all-zip" style="color:#10b981; border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.08);">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download All (.zip)
+            </a>
+          </div>
+          <div id="sw-composite-list" class="sw-composite-list">
+            <div style="text-align:center; padding:30px; color:#71717a; font-size:11px;">
+              Loading composite documents & boundaries...
+            </div>
+          </div>
+        </div>
+      </div>
+      ` : ''}
     </div>
   `;
 }
@@ -744,6 +890,12 @@ export function initInspector(containerEl: HTMLElement, options: InspectorOption
   const adminUrl = options.adminUrl || '/admin';
   const siteId = options.siteId || '';
   const siteQuery = siteId ? `?site_id=${encodeURIComponent(siteId)}&site=${encodeURIComponent(siteId)}` : '';
+  const rawProvider =
+    options.provider ||
+    (typeof process !== 'undefined' && (process.env?.CMS_PROVIDER || process.env?.PUBLIC_CMS_PROVIDER)) ||
+    (globalThis as any)?.__SLOTWIRE_CONFIG__?.cms?.provider ||
+    'cms';
+  const provider = String(rawProvider).toLowerCase();
 
   let areOverlaysVisible = sessionStorage.getItem('slotwire_hide_overlays') !== 'true';
   let isHighlightActive =
@@ -1091,9 +1243,195 @@ export function initInspector(containerEl: HTMLElement, options: InspectorOption
       }
     });
 
+    if (tabName === 'composite') {
+      loadCompositeMatrix();
+    }
+
     try {
       sessionStorage.setItem('slotwire_inspector_tab', tabName);
     } catch {}
+  }
+
+  // 4b. Composite Matrix Controller (WordPress Gated)
+  async function loadCompositeMatrix() {
+    const listEl = containerEl.querySelector('#sw-composite-list');
+    if (!listEl) return;
+
+    listEl.innerHTML = `
+      <div style="text-align:center; padding:24px; color:#71717a; font-size:11px;">
+        Auditing composite documents and boundaries...
+      </div>
+    `;
+
+    try {
+      const res = await fetch('/api/slotwire/export-composite?format=json');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.documents && data.documents.length > 0) {
+          renderCompositeDocuments(data.documents);
+          return;
+        }
+      }
+    } catch {}
+
+    // Fallback: Group scanned slots from current page DOM
+    const pageSlots = Array.from(document.querySelectorAll<HTMLElement>('.slotwire-slot-container, [data-slotwire-slot]'));
+    const docMap = new Map<string, any>();
+
+    pageSlots.forEach((el) => {
+      const slotKey = el.getAttribute('data-slotwire-slot');
+      if (!slotKey) return;
+      const docId = el.getAttribute('data-slotwire-id') || el.getAttribute('data-slotwire-page') || 'current-page';
+      const archetype = el.getAttribute('data-slotwire-archetype') || 'section';
+      const boundary = el.getAttribute('data-slotwire-boundary') || 'heuristic';
+
+      if (!docMap.has(docId)) {
+        docMap.set(docId, {
+          documentId: docId,
+          title: `Page (${docId})`,
+          slug: docId,
+          slots: [],
+          allBounded: true,
+        });
+      }
+
+      const doc = docMap.get(docId);
+      const isBounded = boundary === 'tag' || boundary === 'gutenberg';
+      if (!isBounded) doc.allBounded = false;
+
+      if (!doc.slots.some((s: any) => s.key === slotKey)) {
+        doc.slots.push({
+          key: slotKey,
+          title: slotKey,
+          archetype,
+          status: isBounded ? 'bounded' : 'heuristic',
+          source: boundary,
+        });
+      }
+    });
+
+    const fallbackDocs = Array.from(docMap.values());
+    if (fallbackDocs.length > 0) {
+      renderCompositeDocuments(fallbackDocs);
+    } else {
+      listEl.innerHTML = `
+        <div style="text-align:center; padding:24px; color:#71717a; font-size:11px;">
+          No composite WordPress documents discovered.
+        </div>
+      `;
+    }
+  }
+
+  function renderCompositeDocuments(documents: any[]) {
+    const listEl = containerEl.querySelector('#sw-composite-list');
+    if (!listEl) return;
+
+    listEl.innerHTML = documents
+      .map((doc, docIdx) => {
+        const boundedCount = doc.slots.filter((s: any) => s.status === 'bounded').length;
+        const totalCount = doc.slots.length;
+        const isAllBounded = doc.allBounded || boundedCount === totalCount;
+
+        const statusPill = isAllBounded
+          ? `<span class="sw-badge-bounded">🟢 All Bounded (${boundedCount}/${totalCount} Tagged)</span>`
+          : `<span class="sw-badge-heuristic">🟡 ${boundedCount} Bounded, ${totalCount - boundedCount} Heuristic (${boundedCount}/${totalCount} Tagged)</span>`;
+
+        const slotRows = doc.slots
+          .map((s: any) => {
+            const isBounded = s.status === 'bounded';
+            const badge = isBounded
+              ? `<span class="sw-badge-bounded">🟢 Bounded</span>`
+              : `<span class="sw-badge-heuristic">🟡 Heuristic</span>`;
+            const method = isBounded
+              ? (s.source === 'gutenberg' ? 'Gutenberg block' : 'Explicit [slotwire_slot] Tag')
+              : 'detectBoundary (heuristic)';
+
+            return `
+              <tr>
+                <td><code>${s.key}</code></td>
+                <td><span style="color:#a1a1aa;">${s.archetype || 'section'}</span></td>
+                <td>${badge}</td>
+                <td style="color:#71717a; font-size:9px;">${method}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="sw-composite-card" data-doc-slug="${doc.slug}">
+            <div class="sw-composite-doc-title">
+              <div>
+                <span>Document: ${doc.title || doc.slug}</span>
+                <span style="color:#71717a; font-size:10px; margin-left:4px;">(slug: ${doc.slug})</span>
+              </div>
+              ${statusPill}
+            </div>
+            <table class="sw-composite-table">
+              <thead>
+                <tr>
+                  <th>Slot Key</th>
+                  <th>Archetype</th>
+                  <th>Status</th>
+                  <th>Extraction Method</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${slotRows}
+              </tbody>
+            </table>
+            <div class="sw-composite-actions">
+              ${
+                doc.reconstitutedContent
+                  ? `<button class="sw-btn sw-btn-copy-reconstituted" data-doc-idx="${docIdx}">📋 Copy Reconstituted Content</button>`
+                  : ''
+              }
+              ${
+                doc.diff
+                  ? `<button class="sw-btn sw-btn-toggle-diff" data-doc-idx="${docIdx}">👁️ View Tagged Diff</button>`
+                  : ''
+              }
+              <a href="/api/slotwire/export-composite?format=zip&slug=${encodeURIComponent(doc.slug)}" class="sw-btn" style="color:#38bdf8;">
+                📦 Download Slices (.zip)
+              </a>
+            </div>
+            ${
+              doc.diff
+                ? `<pre class="sw-diff-box" id="sw-diff-box-${docIdx}" style="display:none;">${doc.diff.replace(/</g, '&lt;')}</pre>`
+                : ''
+            }
+          </div>
+        `;
+      })
+      .join('');
+
+    // Attach copy and diff event listeners
+    listEl.querySelectorAll<HTMLButtonElement>('.sw-btn-copy-reconstituted').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-doc-idx') || '0', 10);
+        const doc = documents[idx];
+        if (doc && doc.reconstitutedContent && navigator.clipboard) {
+          navigator.clipboard.writeText(doc.reconstitutedContent).then(() => {
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Copied to Clipboard!';
+            btn.style.color = '#34d399';
+            setTimeout(() => {
+              btn.textContent = originalText;
+              btn.style.color = '';
+            }, 2000);
+          });
+        }
+      });
+    });
+
+    listEl.querySelectorAll<HTMLButtonElement>('.sw-btn-toggle-diff').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = btn.getAttribute('data-doc-idx');
+        const box = listEl.querySelector<HTMLElement>(`#sw-diff-box-${idx}`);
+        if (box) {
+          box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        }
+      });
+    });
   }
 
   tabBtns.forEach((btn) => {
@@ -1106,6 +1444,8 @@ export function initInspector(containerEl: HTMLElement, options: InspectorOption
   const savedTab = sessionStorage.getItem('slotwire_inspector_tab');
   if (savedTab === 'telemetry') {
     setActiveTab('telemetry');
+  } else if (savedTab === 'composite' && (provider === 'wordpress' || provider.includes('wp'))) {
+    setActiveTab('composite');
   } else {
     setActiveTab('slots');
   }

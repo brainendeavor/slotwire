@@ -7,6 +7,8 @@ export interface SlotWireIntegrationOptions {
         scaffold?: boolean;
         quickSave?: boolean;
         revalidate?: boolean;
+        slots?: boolean;
+        exportComposite?: boolean;
     };
 }
 export declare function slotwire(options: SlotWireIntegrationOptions): {

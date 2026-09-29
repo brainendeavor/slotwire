@@ -9,6 +9,8 @@ export interface SlotWireIntegrationOptions {
     scaffold?: boolean;
     quickSave?: boolean;
     revalidate?: boolean;
+    slots?: boolean;
+    exportComposite?: boolean;
   };
 }
 
@@ -41,6 +43,18 @@ export function slotwire(options: SlotWireIntegrationOptions) {
             injectRoute({
               pattern: '/api/slotwire/revalidate',
               entrypoint: fileURLToPath(new URL('./endpoints/revalidate.js', import.meta.url)),
+            });
+          }
+          if (endpoints.slots !== false) {
+            injectRoute({
+              pattern: '/api/slotwire/slots',
+              entrypoint: fileURLToPath(new URL('./endpoints/slots.js', import.meta.url)),
+            });
+          }
+          if (endpoints.exportComposite !== false) {
+            injectRoute({
+              pattern: '/api/slotwire/export-composite',
+              entrypoint: fileURLToPath(new URL('./endpoints/export-composite.js', import.meta.url)),
             });
           }
         }
