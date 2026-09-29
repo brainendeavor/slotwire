@@ -1,0 +1,48 @@
+/**
+ * SlotWire Editor Boundaries CSS
+ * Styles the Gutenberg slot container block and Classic Editor views.
+ */
+
+.wp-block-slotwire-slot {
+  border: 2px dashed #10b981 !important;
+  border-radius: 8px;
+  background-color: rgba(16, 185, 129, 0.03) !important;
+  margin: 1.5rem 0 !important;
+  padding: 12px 16px 16px 16px !important;
+  position: relative;
+  transition: all 0.2s ease-in-out;
+}
+
+.wp-block-slotwire-slot:hover,
+.wp-block-slotwire-slot.is-selected {
+  border-color: #059669 !important;
+  background-color: rgba(16, 185, 129, 0.06) !important;
+  box-shadow: 0 0 0 1px #059669;
+}
+
+.slotwire-boundary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #064e3b;
+  color: #a7f3d0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  user-select: none;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.slotwire-boundary-badge .slotwire-bolt {
+  color: #34d399;
+}
+
+.slotwire-boundary-hint {
+  font-size: 11px;
+  color: #6b7280;
+  font-style: italic;
+  margin-bottom: 12px;
+}

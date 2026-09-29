@@ -30,6 +30,7 @@ class Slotwire_Plugin {
     public $webhook;
     public $meta;
     public $admin;
+    public $shortcode;
 
     /**
      * Retrieves the single instance of this class.
@@ -61,18 +62,20 @@ class Slotwire_Plugin {
         require_once SLOTWIRE_PLUGIN_DIR . 'includes/class-slotwire-webhook.php';
         require_once SLOTWIRE_PLUGIN_DIR . 'includes/class-slotwire-meta.php';
         require_once SLOTWIRE_PLUGIN_DIR . 'includes/class-slotwire-admin.php';
+        require_once SLOTWIRE_PLUGIN_DIR . 'includes/class-slotwire-shortcode.php';
     }
 
     /**
      * Instantiates components and registers WordPress lifecycle hooks.
      */
     private function init_components() {
-        $this->cors    = new Slotwire_Cors();
-        $this->preview = new Slotwire_Preview();
-        $this->rest    = new Slotwire_Rest();
-        $this->webhook = new Slotwire_Webhook();
-        $this->meta    = new Slotwire_Meta();
-        $this->admin   = new Slotwire_Admin();
+        $this->cors      = new Slotwire_Cors();
+        $this->preview   = new Slotwire_Preview();
+        $this->rest      = new Slotwire_Rest();
+        $this->webhook   = new Slotwire_Webhook();
+        $this->meta      = new Slotwire_Meta();
+        $this->admin     = new Slotwire_Admin();
+        $this->shortcode = new Slotwire_Shortcode();
 
         $this->cors->init();
         $this->preview->init();
@@ -80,5 +83,6 @@ class Slotwire_Plugin {
         $this->webhook->init();
         $this->meta->init();
         $this->admin->init();
+        $this->shortcode->init();
     }
 }

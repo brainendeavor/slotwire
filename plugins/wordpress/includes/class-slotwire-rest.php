@@ -271,6 +271,7 @@ class Slotwire_Rest {
         }
 
         $slot_assignment = get_post_meta($post->ID, '_slotwire_slot', true);
+        $composite_slots = $this->extract_composite_slots($post, $blocks);
 
         return [
             'id'             => (int) $post->ID,
@@ -285,10 +286,95 @@ class Slotwire_Rest {
             'excerpt'        => html_entity_decode(get_the_excerpt($post), ENT_QUOTES, 'UTF-8'),
             'featured_media' => $featured_media,
             'slot'           => $slot_assignment ?: null,
+            'slots'          => !empty($composite_slots) ? $composite_slots : new stdClass(),
             'meta'           => !empty($clean_meta) ? $clean_meta : new stdClass(),
             'acf'            => $acf_fields,
             'blocks'         => !empty($blocks) ? $blocks : null,
         ];
+    }
+
+    /**
+     * Extracts composite slots defined via Gutenberg slotwire/slot blocks or [slotwire_slot] shortcodes.
+     *
+     * @param WP_Post $post Post object.
+     * @param array   $blocks Parsed Gutenberg blocks.
+     * @return array Map of slotKey => slotData.
+     */
+    public function extract_composite_slots(WP_Post $post, $blocks = []) {
+        $slots = [];
+
+        // 1. Extract from Gutenberg blocks if present
+        if (!empty($blocks) && is_array($blocks)) {
+            $this->collect_gutenberg_slots($blocks, $slots);
+        }
+
+        // 2. Extract from [slotwire_slot key="..."] shortcodes in raw content
+        $raw = $post->post_content;
+        if (!empty($raw) && strpos($raw, '[slotwire_slot') !== false) {
+            $pattern = '/\[slotwire_slot\s+([^\]]*)\]([\s\S]*?)\[\/slotwire_slot\]/i';
+            if (preg_match_all($pattern, $raw, $matches, PREG_SET_ORDER)) {
+                foreach ($matches as $match) {
+                    $raw_atts = $match[1];
+                    $inner_content = trim($match[2]);
+
+                    $atts = shortcode_parse_atts($raw_atts);
+                    $key = !empty($atts['key']) ? sanitize_key($atts['key']) : '';
+                    if (empty($key)) {
+                        continue;
+                    }
+
+                    $title = !empty($atts['title']) ? sanitize_text_field($atts['title']) : '';
+                    $archetype = !empty($atts['archetype']) ? sanitize_key($atts['archetype']) : 'section';
+                    $rendered_slice = apply_filters('the_content', $inner_content);
+
+                    $slots[$key] = [
+                        'key'         => $key,
+                        'title'       => $title,
+                        'archetype'   => $archetype,
+                        'content'     => $rendered_slice,
+                        'raw_content' => $inner_content,
+                        'source'      => 'shortcode',
+                    ];
+                }
+            }
+        }
+
+        return $slots;
+    }
+
+    /**
+     * Recursively traverses Gutenberg blocks to find slotwire/slot container blocks.
+     */
+    private function collect_gutenberg_slots($blocks, &$slots) {
+        foreach ($blocks as $block) {
+            if (!empty($block['blockName']) && $block['blockName'] === 'slotwire/slot') {
+                $attrs = $block['attrs'] ?? [];
+                $key = !empty($attrs['key']) ? sanitize_key($attrs['key']) : '';
+                if ($key) {
+                    $inner_raw = '';
+                    if (!empty($block['innerBlocks'])) {
+                        foreach ($block['innerBlocks'] as $child) {
+                            $inner_raw .= function_exists('render_block') ? render_block($child) : ($child['innerHTML'] ?? '');
+                        }
+                    } else {
+                        $inner_raw = $block['innerHTML'] ?? '';
+                    }
+
+                    $slots[$key] = [
+                        'key'         => $key,
+                        'title'       => !empty($attrs['title']) ? sanitize_text_field($attrs['title']) : '',
+                        'archetype'   => !empty($attrs['archetype']) ? sanitize_key($attrs['archetype']) : 'section',
+                        'content'     => apply_filters('the_content', $inner_raw),
+                        'raw_content' => $inner_raw,
+                        'source'      => 'gutenberg',
+                    ];
+                }
+            }
+
+            if (!empty($block['innerBlocks']) && is_array($block['innerBlocks'])) {
+                $this->collect_gutenberg_slots($block['innerBlocks'], $slots);
+            }
+        }
     }
 
     /**
@@ -378,10 +464,37 @@ class Slotwire_Rest {
             }
         }
 
+        // Auto-discover remote slots from Astro frontend if configured
+        $remote_slots = get_transient('slotwire_remote_slots_catalog');
+        if (false === $remote_slots) {
+            $frontend_url = get_option('slotwire_frontend_url', '');
+            if (!empty($frontend_url)) {
+                $site_id = $request->get_param('site_id') ?: $request->get_param('site');
+                $catalog_url = rtrim($frontend_url, '/') . '/api/slotwire/slots';
+                if (!empty($site_id)) {
+                    $catalog_url .= '?site_id=' . urlencode($site_id);
+                }
+
+                $res = wp_remote_get($catalog_url, ['timeout' => 3]);
+                if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200) {
+                    $body = wp_remote_retrieve_body($res);
+                    $json = json_decode($body, true);
+                    if (!empty($json['slots']) && is_array($json['slots'])) {
+                        $remote_slots = $json['slots'];
+                        set_transient('slotwire_remote_slots_catalog', $remote_slots, 3600);
+                    }
+                }
+            }
+            if (empty($remote_slots)) {
+                $remote_slots = [];
+            }
+        }
+
         return rest_ensure_response([
-            'post_types'     => $types_data,
-            'assigned_slots' => $assigned_slots,
-            'version'        => SLOTWIRE_VERSION,
+            'post_types'              => $types_data,
+            'assigned_slots'          => $assigned_slots,
+            'discovered_remote_slots' => $remote_slots,
+            'version'                 => SLOTWIRE_VERSION,
         ]);
     }
 }
