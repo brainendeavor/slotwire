@@ -22,13 +22,13 @@ export class WordPressAdapter extends BaseCmsAdapter {
     const wpAdminBase = base.endsWith('/wp-admin') ? base : `${base}/wp-admin`;
 
     // 1. Single Post / Page / Custom Post Type Edit
-    if (documentId) {
+    if (documentId && /^\d+$/.test(String(documentId))) {
       return `${wpAdminBase}/post.php?post=${encodeURIComponent(documentId)}&action=edit`;
     }
 
     // 2. New Record Creation
     if (options.action === 'create') {
-      const postType = collection === 'pages' ? 'page' : collection === 'posts' ? 'post' : collection;
+      const postType = this.mapCollectionToPostType(collection);
       return `${wpAdminBase}/post-new.php?post_type=${encodeURIComponent(postType)}`;
     }
 
@@ -38,7 +38,7 @@ export class WordPressAdapter extends BaseCmsAdapter {
     }
 
     // 4. Collection List Views (Posts, Pages, or CPTs)
-    const postType = collection === 'pages' ? 'page' : collection === 'posts' ? 'post' : collection;
+    const postType = this.mapCollectionToPostType(collection);
     return `${wpAdminBase}/edit.php?post_type=${encodeURIComponent(postType)}`;
   }
 
@@ -72,6 +72,45 @@ export class WordPressAdapter extends BaseCmsAdapter {
     const params = new URLSearchParams();
     params.set('per_page', String(options.limit || 100));
     return `${base}/wp-json/wp/v2/${path}?${params.toString()}`;
+  }
+
+  mapCollectionToPostType(collection: string): string {
+    const clean = (collection || '').toLowerCase().trim();
+    if (
+      clean === 'pages' ||
+      clean === 'page' ||
+      clean.startsWith('homepage_') ||
+      clean.startsWith('footer_') ||
+      clean.startsWith('about_') ||
+      clean.startsWith('book_')
+    ) {
+      return 'page';
+    }
+    if (clean === 'posts' || clean === 'post' || clean === 'blog_posts' || clean === 'blog_post' || clean === 'blog') {
+      return 'post';
+    }
+    return clean.endsWith('s') ? clean.slice(0, -1) : clean || 'page';
+  }
+
+  resolveSlotContentUrl(apiUrl: string, slotKey: string, slotDef: any): string {
+    const base = this.cleanBaseUrl(apiUrl);
+    if (slotDef?.kind === 'collection') {
+      const col = slotDef.collectionName || slotKey;
+      const path = this.mapCollectionToWpRoute(col);
+      return `${base}/wp-json/slotwire/v1/content/${path}?per_page=10`;
+    }
+
+    const route = slotDef?.previewRoutePattern || '';
+    if (route === '/about' || slotKey.startsWith('about_')) {
+      return `${base}/wp-json/slotwire/v1/content/pages?slug=about`;
+    }
+    if (route === '/book' || slotKey.startsWith('book_')) {
+      return `${base}/wp-json/slotwire/v1/content/pages?slug=book`;
+    }
+    if (route === '/shop' || slotKey.startsWith('shop_')) {
+      return `${base}/wp-json/slotwire/v1/content/pages?slug=shop`;
+    }
+    return `${base}/wp-json/slotwire/v1/content/pages?id=7`;
   }
 
   private mapCollectionToWpRoute(collection: string): string {

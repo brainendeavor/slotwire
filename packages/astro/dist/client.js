@@ -695,7 +695,7 @@ export function initQuickEditDrawer(options = {}) {
         (options.provider === 'slottd' ? 'http://localhost:8787' : '');
     const configuredProvider = root?.getAttribute('data-provider') ||
         options.provider ||
-        'slottd';
+        'wordpress';
     const configuredAdminUrl = root?.getAttribute('data-admin-url') ||
         options.adminUrl ||
         (typeof import.meta !== 'undefined' && import.meta.env?.CMS_ADMIN_URL) ||
@@ -984,7 +984,10 @@ export function initQuickEditDrawer(options = {}) {
         }
         if (eh) {
             const siteParam = siteId ? `?site=${encodeURIComponent(siteId)}` : '';
-            const fallbackUrl = `${configuredAdminUrl.replace(/\/+$/, '')}/content/${currentCollection}${siteParam}`;
+            const isWp = configuredAdminUrl.includes('wp-admin') || configuredProvider === 'wordpress';
+            const fallbackUrl = isWp
+                ? (currentDocId && /^\d+$/.test(currentDocId) ? `${configuredAdminUrl}/post.php?post=${currentDocId}&action=edit` : `${configuredAdminUrl}/edit.php?post_type=page`)
+                : `${configuredAdminUrl.replace(/\/+$/, '')}/content/${currentCollection}${siteParam}`;
             eh.href = params.editUrl || fallbackUrl;
         }
         if (!currentDocId) {

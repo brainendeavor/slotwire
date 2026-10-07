@@ -978,7 +978,12 @@ export function initInspector(containerEl, options = {}) {
             const archetype = el.getAttribute('data-slotwire-archetype') || el.dataset.slotwireArchetype || 'slot';
             const collection = el.getAttribute('data-slotwire-collection') || el.dataset.slotwireCollection || slot;
             const statusAttr = el.getAttribute('data-slotwire-status') || el.dataset.slotwireStatus || 'Published';
-            const editUrl = el.getAttribute('data-slotwire-edit-url') || el.dataset.slotwireEditUrl || `${adminUrl}/content/${collection}${siteQuery}`;
+            const docId = el.getAttribute('data-slotwire-id') || el.dataset.slotwireId;
+            const isWp = adminUrl.includes('wp-admin') || provider === 'wordpress';
+            const defaultEditUrl = isWp
+                ? (docId && /^\d+$/.test(docId) ? `${adminUrl}/post.php?post=${docId}&action=edit` : `${adminUrl}/edit.php?post_type=page`)
+                : `${adminUrl}/content/${collection}${siteQuery}`;
+            const editUrl = el.getAttribute('data-slotwire-edit-url') || el.dataset.slotwireEditUrl || defaultEditUrl;
             const isMissing = el.classList.contains('slotwire-ghost-slot') || el.classList.contains('slotwire-ghost-card') || el.getAttribute('data-slotwire-source') === 'fallback';
             let statusType = 'published';
             let statusLabel = 'Published';

@@ -812,7 +812,7 @@ export function initQuickEditDrawer(options: { adminUrl?: string; apiUrl?: strin
   const configuredProvider =
     root?.getAttribute('data-provider') ||
     options.provider ||
-    'slottd';
+    'wordpress';
   const configuredAdminUrl =
     root?.getAttribute('data-admin-url') ||
     options.adminUrl ||
@@ -1130,7 +1130,10 @@ export function initQuickEditDrawer(options: { adminUrl?: string; apiUrl?: strin
 
     if (eh) {
       const siteParam = siteId ? `?site=${encodeURIComponent(siteId)}` : '';
-      const fallbackUrl = `${configuredAdminUrl.replace(/\/+$/, '')}/content/${currentCollection}${siteParam}`;
+      const isWp = configuredAdminUrl.includes('wp-admin') || configuredProvider === 'wordpress';
+      const fallbackUrl = isWp
+        ? (currentDocId && /^\d+$/.test(currentDocId) ? `${configuredAdminUrl}/post.php?post=${currentDocId}&action=edit` : `${configuredAdminUrl}/edit.php?post_type=page`)
+        : `${configuredAdminUrl.replace(/\/+$/, '')}/content/${currentCollection}${siteParam}`;
       eh.href = params.editUrl || fallbackUrl;
     }
 

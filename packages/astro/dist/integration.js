@@ -86,7 +86,7 @@ export function slotwire(options) {
                     report.results
                         .filter((r) => r.status !== 'valid')
                         .forEach((r) => {
-                        console.warn(`  ⚠️  Slot '${r.slotKey}' (${r.status}): ${r.populatedFields}/${r.totalFields} fields populated.`);
+                        console.warn(`  ⚠️  Slot '${r.slotKey}' (${r.status}): ${r.populatedFields}/${r.totalFields} fields populated. Errors: ${JSON.stringify(r.errors)}`);
                     });
                     if (options.strict) {
                         throw new Error('[SlotWire] Build halted: CMS content does not satisfy strict contract requirements.');

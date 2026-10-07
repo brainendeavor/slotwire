@@ -13,6 +13,8 @@ export declare class WordPressAdapter extends BaseCmsAdapter {
         sort?: any;
         limit?: number;
     }): string;
+    mapCollectionToPostType(collection: string): string;
+    resolveSlotContentUrl(apiUrl: string, slotKey: string, slotDef: any): string;
     private mapCollectionToWpRoute;
     fetchCollection(collection: string, options?: {
         filter?: any;

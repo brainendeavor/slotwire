@@ -312,6 +312,22 @@ export function createSlotPipeline<TData = any>(
             enumerable: false,
             writable: true,
           });
+          const docId = rawItem?.id || rawItem?.ID;
+          if (docId !== undefined && docId !== null) {
+            Object.defineProperty(res, '__slotwire_doc_id', {
+              value: String(docId),
+              enumerable: false,
+              writable: true,
+            });
+          }
+          const docSlug = rawItem?.slug || rawItem?.post_name;
+          if (docSlug) {
+            Object.defineProperty(res, '__slotwire_doc_slug', {
+              value: String(docSlug),
+              enumerable: false,
+              writable: true,
+            });
+          }
         } catch {}
       }
 
@@ -336,6 +352,22 @@ export function createSlotPipeline<TData = any>(
               enumerable: false,
               writable: true,
             });
+            const docId = rawItem?.id || rawItem?.ID;
+            if (docId !== undefined && docId !== null) {
+              Object.defineProperty(res, '__slotwire_doc_id', {
+                value: String(docId),
+                enumerable: false,
+                writable: true,
+              });
+            }
+            const docSlug = rawItem?.slug || rawItem?.post_name;
+            if (docSlug) {
+              Object.defineProperty(res, '__slotwire_doc_slug', {
+                value: String(docSlug),
+                enumerable: false,
+                writable: true,
+              });
+            }
           } catch {}
         }
 

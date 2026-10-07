@@ -1,3 +1,5 @@
+import { getCmsAdapter } from './adapters/index.js';
+import { WordPressAdapter } from './adapters/wordpress.js';
 export async function validateContract(config, fetchFn = fetch, options = { verifyMedia: true }) {
     const results = [];
     const allMissingMedia = [];
@@ -51,13 +53,19 @@ export async function validateContract(config, fetchFn = fetch, options = { veri
             return false;
         }
     }
+    const documentCache = new Map();
     for (const [slotKey, slotDef] of Object.entries(config.slots)) {
         const totalFields = Object.keys(slotDef.properties).length;
         try {
             const isDirectus = config.cms.provider === 'directus' || config.cms.provider === 'slottd';
+            const isWordPress = config.cms.provider === 'wordpress';
             const siteId = config.cms.siteId || config.siteId;
             let endpoint = '';
-            if (isDirectus) {
+            if (isWordPress) {
+                const wpAdapter = getCmsAdapter('wordpress') || new WordPressAdapter();
+                endpoint = wpAdapter.resolveSlotContentUrl(apiUrl, slotKey, slotDef);
+            }
+            else if (isDirectus) {
                 let collectionPath = '';
                 if (slotDef.kind === 'collection') {
                     collectionPath = slotDef.collectionName === 'blog_post' ? 'blog_posts' : slotDef.collectionName;
@@ -103,11 +111,28 @@ export async function validateContract(config, fetchFn = fetch, options = { veri
                 }
                 endpoint = url.toString();
             }
-            const res = await fetchFn(endpoint, {
-                headers: requestHeaders,
-                signal: AbortSignal.timeout(3000),
-            });
-            if (!res.ok) {
+            // Memoized document fetch
+            if (!documentCache.has(endpoint)) {
+                documentCache.set(endpoint, (async () => {
+                    try {
+                        const res = await fetchFn(endpoint, {
+                            headers: requestHeaders,
+                            signal: AbortSignal.timeout(4000),
+                        });
+                        if (!res.ok) {
+                            return { ok: false, status: res.status, error: `HTTP ${res.status} fetching ${endpoint}` };
+                        }
+                        const json = await res.json();
+                        const rawData = json.data !== undefined ? json.data : json;
+                        return { ok: true, status: res.status, data: rawData };
+                    }
+                    catch (err) {
+                        return { ok: false, status: 0, error: err?.message || 'Network error' };
+                    }
+                })());
+            }
+            const fetchResult = await documentCache.get(endpoint);
+            if (!fetchResult.ok) {
                 results.push({
                     slotKey,
                     kind: slotDef.kind,
@@ -117,14 +142,13 @@ export async function validateContract(config, fetchFn = fetch, options = { veri
                     errors: [
                         {
                             field: '_root',
-                            message: `HTTP ${res.status} fetching ${endpoint}`,
+                            message: fetchResult.error || `HTTP ${fetchResult.status} fetching ${endpoint}`,
                         },
                     ],
                 });
                 continue;
             }
-            const json = await res.json();
-            const rawData = json.data;
+            const rawData = fetchResult.data;
             if (!rawData || (Array.isArray(rawData) && rawData.length === 0)) {
                 results.push({
                     slotKey,
@@ -142,7 +166,35 @@ export async function validateContract(config, fetchFn = fetch, options = { veri
                 continue;
             }
             const items = Array.isArray(rawData) ? rawData : [rawData];
-            const sampleItem = items[0]?.data || items[0];
+            const rawSample = items[0]?.data || items[0];
+            // ── Transformer Dry-Run Pipeline ──────────────────────────────────────
+            let sampleItem = rawSample;
+            if (typeof slotDef.transform === 'function') {
+                try {
+                    sampleItem = slotDef.transform(rawSample, {
+                        slotKey,
+                        collection: slotDef.collectionName || slotKey,
+                        provider: config.cms.provider,
+                        archetype: slotDef.archetype,
+                    });
+                }
+                catch (err) {
+                    results.push({
+                        slotKey,
+                        kind: slotDef.kind,
+                        status: 'missing',
+                        totalFields,
+                        populatedFields: 0,
+                        errors: [
+                            {
+                                field: '_root',
+                                message: `Transformer failed during validation dry-run: ${err.message}`,
+                            },
+                        ],
+                    });
+                    continue;
+                }
+            }
             let populated = 0;
             const errors = [];
             const warnings = [];

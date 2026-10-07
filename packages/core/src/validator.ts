@@ -4,6 +4,8 @@ import type {
   SlotWireConfig,
   MissingMediaItem,
 } from './types.js';
+import { getCmsAdapter } from './adapters/index.js';
+import { WordPressAdapter } from './adapters/wordpress.js';
 
 export async function validateContract(
   config: SlotWireConfig,
@@ -65,15 +67,21 @@ export async function validateContract(
     }
   }
 
+  const documentCache = new Map<string, Promise<{ ok: boolean; status: number; data?: any; error?: string }>>();
+
   for (const [slotKey, slotDef] of Object.entries(config.slots)) {
     const totalFields = Object.keys(slotDef.properties).length;
 
     try {
       const isDirectus = config.cms.provider === 'directus' || config.cms.provider === 'slottd';
+      const isWordPress = config.cms.provider === 'wordpress';
       const siteId = config.cms.siteId || config.siteId;
       let endpoint = '';
 
-      if (isDirectus) {
+      if (isWordPress) {
+        const wpAdapter = (getCmsAdapter('wordpress') as WordPressAdapter) || new WordPressAdapter();
+        endpoint = wpAdapter.resolveSlotContentUrl(apiUrl, slotKey, slotDef);
+      } else if (isDirectus) {
         let collectionPath = '';
         if (slotDef.kind === 'collection') {
           collectionPath = slotDef.collectionName === 'blog_post' ? 'blog_posts' : slotDef.collectionName;
@@ -123,11 +131,31 @@ export async function validateContract(
         endpoint = url.toString();
       }
 
-      const res = await fetchFn(endpoint, {
-        headers: requestHeaders,
-        signal: AbortSignal.timeout(3000),
-      } as any);
-      if (!res.ok) {
+      // Memoized document fetch
+      if (!documentCache.has(endpoint)) {
+        documentCache.set(
+          endpoint,
+          (async () => {
+            try {
+              const res = await fetchFn(endpoint, {
+                headers: requestHeaders,
+                signal: AbortSignal.timeout(4000),
+              } as any);
+              if (!res.ok) {
+                return { ok: false, status: res.status, error: `HTTP ${res.status} fetching ${endpoint}` };
+              }
+              const json: any = await res.json();
+              const rawData = json.data !== undefined ? json.data : json;
+              return { ok: true, status: res.status, data: rawData };
+            } catch (err: any) {
+              return { ok: false, status: 0, error: err?.message || 'Network error' };
+            }
+          })()
+        );
+      }
+
+      const fetchResult = await documentCache.get(endpoint)!;
+      if (!fetchResult.ok) {
         results.push({
           slotKey,
           kind: slotDef.kind,
@@ -137,16 +165,14 @@ export async function validateContract(
           errors: [
             {
               field: '_root',
-              message: `HTTP ${res.status} fetching ${endpoint}`,
+              message: fetchResult.error || `HTTP ${fetchResult.status} fetching ${endpoint}`,
             },
           ],
         });
         continue;
       }
 
-      const json = await res.json();
-      const rawData = json.data;
-
+      const rawData = fetchResult.data;
       if (!rawData || (Array.isArray(rawData) && rawData.length === 0)) {
         results.push({
           slotKey,
@@ -165,7 +191,36 @@ export async function validateContract(
       }
 
       const items = Array.isArray(rawData) ? rawData : [rawData];
-      const sampleItem = items[0]?.data || items[0];
+      const rawSample = items[0]?.data || items[0];
+
+      // ── Transformer Dry-Run Pipeline ──────────────────────────────────────
+      let sampleItem = rawSample;
+      if (typeof (slotDef as any).transform === 'function') {
+        try {
+          sampleItem = (slotDef as any).transform(rawSample, {
+            slotKey,
+            collection: (slotDef as any).collectionName || slotKey,
+            provider: config.cms.provider,
+            archetype: (slotDef as any).archetype,
+          });
+        } catch (err: any) {
+          results.push({
+            slotKey,
+            kind: slotDef.kind,
+            status: 'missing',
+            totalFields,
+            populatedFields: 0,
+            errors: [
+              {
+                field: '_root',
+                message: `Transformer failed during validation dry-run: ${err.message}`,
+              },
+            ],
+          });
+          continue;
+        }
+      }
+
       let populated = 0;
       const errors: Array<{ field: string; message: string }> = [];
       const warnings: Array<{ field: string; message: string }> = [];

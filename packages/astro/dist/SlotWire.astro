@@ -70,7 +70,7 @@ const resolvedProvider =
   (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_PROVIDER) ||
   (typeof process !== 'undefined' && process.env?.CMS_PROVIDER) ||
   globalCms?.provider ||
-  'slottd';
+  'wordpress';
 
 const resolvedApiUrl =
   (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL) ||
@@ -152,7 +152,8 @@ if (typeof globalThis !== 'undefined') {
 const isArray = Array.isArray(data);
 const resolvedDocId =
   documentId ||
-  (!isArray ? (data?.id || data?.rootId || data?.root_id || data?.slug || pageSlug || sectionKey || slot) : undefined);
+  data?.__slotwire_doc_id ||
+  (!isArray ? (data?.id || data?.rootId || data?.root_id) : undefined);
 const resolvedCollection = collection || archetype || slot;
 
 // Introspect Child Documents for Composite Slots

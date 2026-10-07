@@ -105,11 +105,11 @@ export function slotwire(options: SlotWireIntegrationOptions) {
         
         console.log(`⚡ [SlotWire] Validation Report: ${report.validSlots}/${report.totalSlots} slots fully covered.`);
         if (!report.isFullyCovered) {
-          report.results
-            .filter((r) => r.status !== 'valid')
-            .forEach((r) => {
-              console.warn(`  ⚠️  Slot '${r.slotKey}' (${r.status}): ${r.populatedFields}/${r.totalFields} fields populated.`);
-            });
+            report.results
+              .filter((r) => r.status !== 'valid')
+              .forEach((r) => {
+                console.warn(`  ⚠️  Slot '${r.slotKey}' (${r.status}): ${r.populatedFields}/${r.totalFields} fields populated. Errors: ${JSON.stringify(r.errors)}`);
+              });
 
           if (options.strict) {
             throw new Error('[SlotWire] Build halted: CMS content does not satisfy strict contract requirements.');
