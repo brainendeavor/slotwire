@@ -5,6 +5,7 @@
  * and mapping headless CMS / Divi / Gutenberg / HTML content payloads into
  * strongly-typed SlotWire schema contracts.
  */
+import * as divi from './builders/divi.js';
 /**
  * Decodes common HTML entities
  */
@@ -580,5 +581,6 @@ export const tx = {
     reconstituteBoundedContent,
     generateCompositeZipFiles,
     createZipBuffer,
+    divi,
 };
 //# sourceMappingURL=transformers.js.map

@@ -6,6 +6,7 @@
  * strongly-typed SlotWire schema contracts.
  */
 import type { SlotBoundary, SlotTransformerDefinition, SlotTransformer } from './types.js';
+import * as divi from './builders/divi.js';
 export interface ButtonExtraction {
     text: string;
     url: string;
@@ -135,5 +136,6 @@ export declare const tx: {
     reconstituteBoundedContent: typeof reconstituteBoundedContent;
     generateCompositeZipFiles: typeof generateCompositeZipFiles;
     createZipBuffer: typeof createZipBuffer;
+    divi: typeof divi;
 };
 //# sourceMappingURL=transformers.d.ts.map

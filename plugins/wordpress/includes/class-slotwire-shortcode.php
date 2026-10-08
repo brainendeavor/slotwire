@@ -43,6 +43,20 @@ class Slotwire_Shortcode {
             return '';
         }
 
+        $atts = shortcode_atts([
+            'key'           => '',
+            'archetype'     => '',
+            'title'         => '',
+            'headless_only' => false,
+            'hidden'        => false,
+        ], $atts, 'slotwire_slot');
+
+        // If designated as headless-only or hidden, suppress completely from traditional WordPress frontend
+        $is_headless_only = filter_var($atts['headless_only'], FILTER_VALIDATE_BOOLEAN) || filter_var($atts['hidden'], FILTER_VALIDATE_BOOLEAN);
+        if ($is_headless_only) {
+            return '';
+        }
+
         // On the WordPress frontend theme, cleanly evaluate and return inner content.
         return do_shortcode($content);
     }

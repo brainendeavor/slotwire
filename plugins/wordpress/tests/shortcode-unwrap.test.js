@@ -35,6 +35,37 @@ test('WordPress Shortcode Unwrapping: simulates do_shortcode unwrapping without 
   assert.ok(unwrapped.includes('<h3>The Art of the Sabbatical</h3>'));
 });
 
+test('WordPress Shortcode Unwrapping: suppresses headless_only="true" content on frontend', () => {
+  const postContent = `
+    [slotwire_slot key="book_about" archetype="section"]
+      <h2>About The Book</h2>
+    [/slotwire_slot]
+    [slotwire_slot key="book_frameworks" archetype="cards" headless_only="true"]
+      <h2>Three Practical Frameworks</h2>
+    [/slotwire_slot]
+  `;
+
+  function simulateWpDoShortcodeWithHeadless(content) {
+    return content.replace(
+      /\[slotwire_slot\s+([^\]]*)\]([\s\S]*?)\[\/slotwire_slot\]/gi,
+      (_match, attrs, inner) => {
+        if (/headless_only=["']?true["']?/i.test(attrs) || /hidden=["']?true["']?/i.test(attrs)) {
+          return '';
+        }
+        return inner;
+      }
+    );
+  }
+
+  const unwrapped = simulateWpDoShortcodeWithHeadless(postContent);
+
+  // Normal slot is rendered
+  assert.ok(unwrapped.includes('<h2>About The Book</h2>'));
+
+  // Headless-only slot is completely suppressed from legacy frontend
+  assert.equal(unwrapped.includes('<h2>Three Practical Frameworks</h2>'), false);
+});
+
 test('WordPress Payload Contract: extract_composite_slots parses both shortcodes and Gutenberg blocks', () => {
   const rawPostContent = `
     [slotwire_slot key="homepage_hero" archetype="hero" title="Hero Banner"]

@@ -94,6 +94,40 @@ class Slotwire_Rest {
                 'permission_callback' => '__return_true',
             ],
         ]);
+
+        // GET /wp-json/slotwire/v1/navigation/:location
+        register_rest_route(self::NAMESPACE, '/navigation/(?P<location>[a-zA-Z0-9_-]+)', [
+            [
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => [$this, 'get_navigation'],
+                'permission_callback' => '__return_true',
+                'args'                => [
+                    'location' => [
+                        'required'          => true,
+                        'type'              => 'string',
+                        'sanitize_callback' => 'sanitize_key',
+                    ],
+                ],
+            ],
+        ]);
+
+        // GET /wp-json/slotwire/v1/site
+        register_rest_route(self::NAMESPACE, '/site', [
+            [
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => [$this, 'get_site_meta'],
+                'permission_callback' => '__return_true',
+            ],
+        ]);
+
+        // GET /wp-json/slotwire/v1/routes
+        register_rest_route(self::NAMESPACE, '/routes', [
+            [
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => [$this, 'get_routes_meta'],
+                'permission_callback' => '__return_true',
+            ],
+        ]);
     }
 
     /**
@@ -497,4 +531,95 @@ class Slotwire_Rest {
             'version'                 => SLOTWIRE_VERSION,
         ]);
     }
+
+    /**
+     * Handles GET /wp-json/slotwire/v1/navigation/:location
+     */
+    public function get_navigation(WP_REST_Request $request) {
+        $location = $request->get_param('location');
+        $locations = get_nav_menu_locations();
+        $menu_id = isset($locations[$location]) ? $locations[$location] : null;
+
+        if (!$menu_id) {
+            // Also try looking up menu by slug or name directly
+            $term = get_term_by('slug', $location, 'nav_menu') ?: get_term_by('name', $location, 'nav_menu');
+            if ($term) {
+                $menu_id = $term->term_id;
+            }
+        }
+
+        if (!$menu_id) {
+            return rest_ensure_response([
+                'location' => $location,
+                'items'    => [],
+            ]);
+        }
+
+        $menu_items = wp_get_nav_menu_items($menu_id) ?: [];
+        $items = [];
+        foreach ($menu_items as $item) {
+            $items[] = [
+                'id'        => (int) $item->ID,
+                'title'     => $item->title,
+                'url'       => $item->url,
+                'target'    => $item->target ?: '_self',
+                'parent_id' => (int) $item->menu_item_parent,
+                'order'     => (int) $item->menu_order,
+            ];
+        }
+
+        return rest_ensure_response([
+            'location' => $location,
+            'menu_id'  => (int) $menu_id,
+            'items'    => $items,
+        ]);
+    }
+
+    /**
+     * Handles GET /wp-json/slotwire/v1/site
+     */
+    public function get_site_meta(WP_REST_Request $request) {
+        $custom_logo_id = get_theme_mod('custom_logo');
+        $logo_url = '';
+        if ($custom_logo_id) {
+            $logo_src = wp_get_attachment_image_src($custom_logo_id, 'full');
+            if ($logo_src) {
+                $logo_url = $logo_src[0];
+            }
+        }
+
+        $icon_url = function_exists('get_site_icon_url') ? (get_site_icon_url(512) ?: '') : '';
+
+        return rest_ensure_response([
+            'title'       => get_bloginfo('name'),
+            'description' => get_bloginfo('description'),
+            'url'         => get_bloginfo('url'),
+            'adminUrl'    => admin_url(),
+            'logoUrl'     => $logo_url,
+            'siteIconUrl' => $icon_url,
+        ]);
+    }
+
+    /**
+     * Handles GET /wp-json/slotwire/v1/routes
+     */
+    public function get_routes_meta(WP_REST_Request $request) {
+        $front_page_id = (int) get_option('page_on_front');
+        $blog_page_id  = (int) get_option('page_for_posts');
+
+        $front_page_slug = $front_page_id ? get_post_field('post_name', $front_page_id) : '';
+        $blog_page_slug  = $blog_page_id ? get_post_field('post_name', $blog_page_id) : '';
+
+        return rest_ensure_response([
+            'page_on_front' => [
+                'id'   => $front_page_id,
+                'slug' => $front_page_slug,
+            ],
+            'page_for_posts' => [
+                'id'   => $blog_page_id,
+                'slug' => $blog_page_slug,
+            ],
+        ]);
+    }
 }
+

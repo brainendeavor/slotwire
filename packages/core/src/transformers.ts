@@ -12,6 +12,7 @@ import type {
   SlotTransformer,
   SlotTransformerContext,
 } from './types.js';
+import * as divi from './builders/divi.js';
 
 export interface ButtonExtraction {
   text: string;
@@ -707,4 +708,5 @@ export const tx = {
   reconstituteBoundedContent,
   generateCompositeZipFiles,
   createZipBuffer,
+  divi,
 };
