@@ -591,12 +591,13 @@ class Slotwire_Rest {
         $icon_url = function_exists('get_site_icon_url') ? (get_site_icon_url(512) ?: '') : '';
 
         return rest_ensure_response([
-            'title'       => get_bloginfo('name'),
-            'description' => get_bloginfo('description'),
-            'url'         => get_bloginfo('url'),
-            'adminUrl'    => admin_url(),
-            'logoUrl'     => $logo_url,
-            'siteIconUrl' => $icon_url,
+            'title'         => get_bloginfo('name'),
+            'description'   => get_bloginfo('description'),
+            'url'           => get_bloginfo('url'),
+            'adminUrl'      => admin_url(),
+            'logoUrl'       => $logo_url,
+            'siteIconUrl'   => $icon_url,
+            'pluginVersion' => SLOTWIRE_VERSION,
         ]);
     }
 

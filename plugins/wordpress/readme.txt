@@ -4,7 +4,7 @@ Tags: headless, astro, rest api, preview, webhooks
 Requires at least: 5.8
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -31,6 +31,13 @@ SlotWire Headless Companion transforms WordPress into a first-class headless CMS
 7. Click **Save Settings**.
 
 == Changelog ==
+
+= 0.3.0 =
+* Added `[slotwire_slot]` shortcode with `headless_only="true"` frontend suppression gate.
+* Added Gutenberg Slot Container block and editor boundary styling.
+* Added REST API slot extraction (`slots` map), `/navigation/:location`, `/routes`, and authenticated `POST /content/:post_type/:id` endpoints.
+* Exposed `pluginVersion` in `GET /wp-json/slotwire/v1/site` for live deployment verification.
+* Added automated version syncing and versioned distribution zip artifacts.
 
 = 0.2.0 =
 * Initial release of SlotWire Headless Companion for WordPress.
