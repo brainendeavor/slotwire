@@ -91,6 +91,9 @@ const adminUrl =
   defaultAdminUrl;
 
 const provider = resolvedProvider;
+const supportsQuickEdit =
+  globalConfig?.ui?.quickEdit ??
+  (String(resolvedProvider).toLowerCase() !== 'wordpress');
 
 // Kill Switch Check (Controlled via prop or environment variable)
 const isTaggingEnabled =
@@ -403,6 +406,7 @@ const resolvedBadgeCorner = propBadgePosition
                       <span class="slotwire-popover-item-id">{child.id}</span>
                     </div>
                     <div class="slotwire-popover-item-actions">
+                      {supportsQuickEdit && (
                       <button
                         type="button"
                         class={`slotwire-popover-quick-btn slotwire-badge-quick-edit-btn ${!child.id ? 'sw-disabled' : ''}`}
@@ -423,6 +427,7 @@ const resolvedBadgeCorner = propBadgePosition
                         </svg>
                         <span>Quick Edit</span>
                       </button>
+                      )}
                       <a
                         href={child.editUrl}
                         target="_blank"
@@ -482,8 +487,8 @@ const resolvedBadgeCorner = propBadgePosition
           </a>
         )}
 
-        <!-- Quick Edit In-Situ Button (only for single-document slots) -->
-        {!isArray && childItems.length === 0 && (
+        <!-- Quick Edit In-Situ Button (only for single-document slots when supported by CMS provider) -->
+        {supportsQuickEdit && !isArray && childItems.length === 0 && (
           <button
             type="button"
             class={`slotwire-badge-quick-edit-btn ${!resolvedDocId ? 'sw-disabled' : ''}`}

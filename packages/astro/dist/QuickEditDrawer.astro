@@ -37,6 +37,10 @@ const envVar =
   (typeof process !== 'undefined' && process.env?.ASTRO_STAGING);
 const isStaging = envVar === 'staging' || envVar === 'true';
 
+const supportsQuickEdit =
+  globalConfig?.ui?.quickEdit ??
+  (String(resolvedProvider).toLowerCase() !== 'wordpress');
+
 const isPreview =
   Boolean(import.meta.env.DEV) ||
   isStaging ||
@@ -46,7 +50,7 @@ const isPreview =
   Astro.url.hostname.includes('staging');
 ---
 
-{isPreview && (
+{isPreview && supportsQuickEdit && (
   <div
     id="slotwire-quick-drawer-root"
     data-admin-url={adminUrl}

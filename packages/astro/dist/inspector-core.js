@@ -1132,6 +1132,8 @@ export function initInspector(containerEl, options = {}) {
       `;
             return;
         }
+        const supportsQuickEdit = globalThis?.__SLOTWIRE_CONFIG__?.ui?.quickEdit ??
+            (provider !== 'wordpress' && !provider.includes('wp'));
         listEl.innerHTML = filteredItems
             .map((item) => `
         <div class="sw-slot-item">
@@ -1146,7 +1148,7 @@ export function initInspector(containerEl, options = {}) {
             </div>
           </div>
           <div class="sw-slot-actions">
-            <button class="sw-btn sw-quick-edit-trigger" data-slot-idx="${item.idx}" ${item.statusType === 'missing' ? 'disabled' : ''} style="${item.statusType === 'missing' ? 'opacity:0.4; cursor:not-allowed;' : 'color:#10b981; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.1);'} display:inline-flex; align-items:center; gap:4px;" title="${item.statusType === 'missing' ? `Cannot quick-edit: No document in CMS yet. Use 'CMS ↗' to create it.` : 'Quick edit in-situ'}"><svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25a1.75 1.75 0 0 1 .445-.758l8.61-8.61Zm1.414 1.06a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354l-1.086-1.086ZM11.189 6.25 9.75 4.81l-6.286 6.287a.25.25 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064l6.286-6.286Z"/></svg> Quick Edit</button>
+            ${supportsQuickEdit ? `<button class="sw-btn sw-quick-edit-trigger" data-slot-idx="${item.idx}" ${item.statusType === 'missing' ? 'disabled' : ''} style="${item.statusType === 'missing' ? 'opacity:0.4; cursor:not-allowed;' : 'color:#10b981; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.1);'} display:inline-flex; align-items:center; gap:4px;" title="${item.statusType === 'missing' ? "Cannot quick-edit: No document in CMS yet. Use CMS ↗ to create it." : 'Quick edit in-situ'}"><svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25a1.75 1.75 0 0 1 .445-.758l8.61-8.61Zm1.414 1.06a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354l-1.086-1.086ZM11.189 6.25 9.75 4.81l-6.286 6.287a.25.25 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064l6.286-6.286Z"/></svg> Quick Edit</button>` : ""}
             <button class="sw-btn sw-locate-btn" data-locate-idx="${item.idx}">Locate</button>
             <button class="sw-btn sw-slot-refresh-btn" data-slot-name="${item.slot}" title="Refresh #${item.slot} from CMS without reloading page">
               <svg class="sw-refresh-icon" width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
