@@ -3,7 +3,7 @@
  * Plugin Name:       SlotWire Headless Companion
  * Plugin URI:        https://github.com/bmoelk/slotwire
  * Description:       Headless CMS companion plugin for SlotWire and Astro. Provides 1-click live preview with signed HMAC-SHA256 tokens, clean REST APIs, Gutenberg block AST, and on-demand ISR revalidation webhooks.
- * Version:           0.3.0
+ * Version:           0.3.1
  * Author:            SlotWire Core Team
  * Author URI:        https://github.com/bmoelk/slotwire
  * License:           MIT
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define Plugin Constants
-define('SLOTWIRE_VERSION', '0.3.0');
+define('SLOTWIRE_VERSION', '0.3.1');
 define('SLOTWIRE_PLUGIN_FILE', __FILE__);
 define('SLOTWIRE_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SLOTWIRE_PLUGIN_URL', plugin_dir_url(__FILE__));

@@ -45,6 +45,9 @@ class Slotwire_Admin {
         register_setting('slotwire_settings_group', 'slotwire_frontend_url', [
             'sanitize_callback' => 'esc_url_raw',
         ]);
+        register_setting('slotwire_settings_group', 'slotwire_public_url', [
+            'sanitize_callback' => 'esc_url_raw',
+        ]);
         register_setting('slotwire_settings_group', 'slotwire_preview_secret', [
             'sanitize_callback' => 'sanitize_text_field',
         ]);
@@ -137,6 +140,8 @@ class Slotwire_Admin {
         }
 
         $frontend_url     = get_option('slotwire_frontend_url', '');
+        $public_url       = get_option('slotwire_public_url', '');
+        $public_url_const = defined('SLOTWIRE_PUBLIC_URL') ? SLOTWIRE_PUBLIC_URL : '';
         $preview_secret   = get_option('slotwire_preview_secret', '');
         $webhook_url      = get_option('slotwire_webhook_url', '');
         $webhook_secret   = get_option('slotwire_webhook_secret', '');
@@ -202,6 +207,26 @@ class Slotwire_Admin {
                                         />
                                         <p class="description">
                                             <?php esc_html_e('The root URL of your Astro website. Used to rewrite post preview links and compute webhook revalidation URLs.', 'slotwire-headless'); ?>
+                                        </p>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <th scope="row">
+                                        <label for="slotwire_public_url"><?php esc_html_e('Public Site URL (Optional)', 'slotwire-headless'); ?></label>
+                                    </th>
+                                    <td>
+                                        <input
+                                            type="url"
+                                            id="slotwire_public_url"
+                                            name="slotwire_public_url"
+                                            value="<?php echo esc_attr($public_url_const ?: $public_url); ?>"
+                                            placeholder="https://mysite.com"
+                                            class="regular-text code"
+                                            <?php echo $public_url_const ? 'readonly' : ''; ?>
+                                        />
+                                        <p class="description">
+                                            <?php esc_html_e('Optional public frontend URL (separate from your Preview/Edit URL) used for visitor-facing redirects such as WooCommerce "Return to shop" (/shop). Can also be defined via SLOTWIRE_PUBLIC_URL in wp-config.php or environment.', 'slotwire-headless'); ?>
                                         </p>
                                     </td>
                                 </tr>
