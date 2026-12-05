@@ -1,6 +1,6 @@
 {
   "name": "astro-slotwire",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Astro integration for SlotWire with visual in-situ Dev Toolbar and build-time validation",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -34,7 +34,7 @@
     "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {
-    "@slotwire/core": "github:bmoelk/slotwire#path:packages/core"
+    "@slotwire/core": "https://github.com/brainendeavor/slotwire/releases/download/v0.3.0/slotwire-core-0.3.0.tgz"
   },
   "peerDependencies": {
     "astro": "^4.0.0 || ^5.0.0 || ^7.0.0"
