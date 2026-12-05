@@ -4,7 +4,7 @@ Tags: headless, astro, rest api, preview, webhooks
 Requires at least: 5.8
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -31,6 +31,11 @@ SlotWire Headless Companion transforms WordPress into a first-class headless CMS
 7. Click **Save Settings**.
 
 == Changelog ==
+
+= 0.3.2 =
+* Added `nav_menu_link_attributes` filter to rewrite WP-origin header/footer nav links to `slotwire_public_url` (preserving `/cart`, `/checkout`, `/my-account`, `/wp-admin`).
+* Added `et_html_logo_container` and `get_custom_logo` filters to point the site logo link to `slotwire_public_url`.
+* Added `woocommerce_cart_item_permalink` filter to point cart product links to `{slotwire_public_url}/shop/{slug}`.
 
 = 0.3.1 =
 * Added optional `Public Site URL` (`slotwire_public_url` / `SLOTWIRE_PUBLIC_URL`) setting distinct from Preview/Edit URL.
