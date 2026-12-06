@@ -134,7 +134,21 @@ SlotWire writes two kinds of persistent state inside WordPress:
 
 ---
 
-## 4. Verification Checklist for `wp-plugin-v0.4.0` Implementation
+## 4. Part C: Settings UI Cleanup (Public Site URL vs. Preview / Edit URL)
+
+To eliminate ambiguity between the existing `Astro Frontend URL` (`slotwire_frontend_url`) and `Public Site URL` (`slotwire_public_url`) fields:
+
+1. **Primary Field — `Public Site URL` (`slotwire_public_url` / `SLOTWIRE_PUBLIC_URL`)**:
+   - The visitor-facing production frontend URL (e.g., `https://cadynorth.com`).
+   - Paired with an explicit opt-in checkbox: **`slotwire_rewrite_public_links`** (*"Rewrite visitor-facing links to Public Site URL"* — controls nav menu, logo, WooCommerce "Return to shop", and cart product link rewrites rather than enabling them implicitly).
+2. **Optional Override — `Preview / Edit URL (Optional)` (`slotwire_preview_url`, migrated from `slotwire_frontend_url`)**:
+   - Replaces the ambiguous `"Astro Frontend URL"` label (e.g., `https://edit.cadynorth.com` or `http://localhost:4321`).
+   - Used for 1-click signed draft previews; when left blank on single-domain SSR sites, cleanly defaults to `slotwire_public_url`.
+   - On upgrade to `0.4.0` (`slotwire_db_version`), automatically migrate existing `slotwire_frontend_url` &rarr; `slotwire_preview_url` (and set `slotwire_rewrite_public_links = true` if `slotwire_public_url` was already populated).
+
+---
+
+## 5. Verification Checklist for `wp-plugin-v0.4.0` Implementation
 
 - [ ] Unit test: `build-zip.js` emits valid `dist/manifest.json` matching `package.json` version and zip `sha256`.
 - [ ] Unit test: `Slotwire_Updater` returns update payload when remote version > `SLOTWIRE_VERSION`, returns unchanged when equal/older, and fails gracefully on network error.
