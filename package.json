@@ -8,13 +8,19 @@
     "plugins/*"
   ],
   "scripts": {
-    "build": "npm run --workspaces --if-present build",
+    "build": "npm run -w packages/core build && npm run -w packages/astro build && npm run -w packages/cli build && npm run -w packages/sonicjs build && npm run -w plugins/wordpress build",
     "test": "npm run --workspaces --if-present test",
-    "lint": "npm run --workspaces --if-present lint"
+    "lint": "npm run --workspaces --if-present lint",
+    "pack:check": "npm pack --dry-run -w packages/core && npm pack --dry-run -w packages/astro && npm pack --dry-run -w packages/cli",
+    "release": "node scripts/release.mjs",
+    "release:patch": "node scripts/release.mjs patch",
+    "release:minor": "node scripts/release.mjs minor",
+    "release:major": "node scripts/release.mjs major",
+    "release:wp": "node scripts/release.mjs --wp"
   },
   "keywords": [
     "astro",
-    "sonicjs",
+    "slottd",
     "headless-cms",
     "schema",
     "contract",

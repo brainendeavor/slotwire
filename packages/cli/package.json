@@ -1,10 +1,16 @@
 {
   "name": "@slotwire/cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Automated HTML & AST slot scanner, contract validator, and CI quality gate for SlotWire",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "type": "module",
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
   "bin": {
     "slotwire": "./bin/slotwire.js"
   },
@@ -14,13 +20,35 @@
       "import": "./dist/index.js"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainendeavor/slotwire.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/brainendeavor/slotwire#readme",
+  "bugs": {
+    "url": "https://github.com/brainendeavor/slotwire/issues"
+  },
+  "keywords": [
+    "slotwire",
+    "cli",
+    "astro",
+    "headless-cms",
+    "validation",
+    "ci"
+  ],
+  "author": "BrainEndeavor",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "test": "node --test tests/**/*.test.js"
+    "test": "node --test tests/**/*.test.js",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@slotwire/core": "file:../core"
+    "@slotwire/core": "^0.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

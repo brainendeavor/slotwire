@@ -1,23 +1,28 @@
 {
-  "name": "astro-slotwire",
+  "name": "@slotwire/astro",
   "version": "0.3.0",
   "description": "Astro integration for SlotWire with visual in-situ Dev Toolbar and build-time validation",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./SlotWire.astro": "./src/SlotWire.astro",
-    "./SlotWireProvider.astro": "./src/SlotWireProvider.astro",
-    "./AssistBubble.astro": "./src/AssistBubble.astro",
-    "./GhostSlot.astro": "./src/GhostSlot.astro",
-    "./ChecklistHUD.astro": "./src/ChecklistHUD.astro",
-    "./PreCreateModal.astro": "./src/PreCreateModal.astro",
-    "./QuickEditDrawer.astro": "./src/QuickEditDrawer.astro",
+    "./SlotWire.astro": "./dist/SlotWire.astro",
+    "./SlotWireProvider.astro": "./dist/SlotWireProvider.astro",
+    "./AssistBubble.astro": "./dist/AssistBubble.astro",
+    "./GhostSlot.astro": "./dist/GhostSlot.astro",
+    "./ChecklistHUD.astro": "./dist/ChecklistHUD.astro",
+    "./PreCreateModal.astro": "./dist/PreCreateModal.astro",
+    "./QuickEditDrawer.astro": "./dist/QuickEditDrawer.astro",
     "./toolbar": {
       "types": "./dist/toolbar.d.ts",
       "import": "./dist/toolbar.js"
@@ -28,13 +33,36 @@
       "import": "./dist/deep-link.js"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainendeavor/slotwire.git",
+    "directory": "packages/astro"
+  },
+  "homepage": "https://github.com/brainendeavor/slotwire#readme",
+  "bugs": {
+    "url": "https://github.com/brainendeavor/slotwire/issues"
+  },
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "slotwire",
+    "headless-cms",
+    "in-situ",
+    "visual-editor",
+    "slottd"
+  ],
+  "author": "BrainEndeavor",
   "scripts": {
     "build": "tsc && cp src/*.astro dist/",
     "dev": "tsc --watch",
-    "test": "node --test tests/**/*.test.js"
+    "test": "node --test tests/**/*.test.js",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@slotwire/core": "https://github.com/brainendeavor/slotwire/releases/download/v0.3.0/slotwire-core-0.3.0.tgz"
+    "@slotwire/core": "^0.3.0"
   },
   "peerDependencies": {
     "astro": "^4.0.0 || ^5.0.0 || ^7.0.0"

@@ -1,4 +1,4 @@
-# astro-slotwire
+# @slotwire/astro
 
 Astro integration and visual in-situ contract bridge for **SlotWire**.
 
@@ -13,7 +13,7 @@ Integrating SlotWire into any standard Astro site requires only **4 standard ste
 ### 1. Install Dependencies
 
 ```bash
-npm install @slotwire/core astro-slotwire
+npm install @slotwire/core @slotwire/astro
 ```
 
 ---
@@ -57,7 +57,7 @@ Add the `slotwire` integration and configure output mode:
 ```javascript
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
-import { slotwire } from 'astro-slotwire';
+import { slotwire } from '@slotwire/astro';
 import slotwireConfig from './slotwire.config.js';
 
 // Staging compiles to dynamic SSR Worker; Production compiles to 100% static SSG
@@ -83,7 +83,7 @@ Import `<AssistBubble />` in your primary layout (e.g. `src/layouts/BaseLayout.a
 
 ```astro
 ---
-import AssistBubble from "astro-slotwire/AssistBubble.astro";
+import AssistBubble from "@slotwire/astro/AssistBubble.astro";
 ---
 
 <!doctype html>
@@ -109,7 +109,7 @@ Wrap your UI sections with `<SlotWire />`:
 
 ```astro
 ---
-import SlotWire from "astro-slotwire/SlotWire.astro";
+import SlotWire from "@slotwire/astro/SlotWire.astro";
 import { getProjects } from "@/lib/cms";
 
 const projects = await getProjects();

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 export function slotwire(options) {
     return {
-        name: 'astro-slotwire',
+        name: '@slotwire/astro',
         hooks: {
             'astro:config:setup': async ({ config, addDevToolbarApp, updateConfig, injectRoute, isRestart }) => {
                 globalThis.__SLOTWIRE_CONFIG__ = options.config;
@@ -63,7 +63,7 @@ export function slotwire(options) {
                                 },
                             },
                             optimizeDeps: {
-                                exclude: ['astro-slotwire', '@slotwire/core'],
+                                exclude: ['@slotwire/astro', '@slotwire/core'],
                             },
                         },
                     });

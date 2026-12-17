@@ -1,6 +1,7 @@
 {
   "name": "@slotwire/wordpress-plugin",
   "version": "0.3.2",
+  "private": true,
   "description": "WordPress Headless Companion Plugin for SlotWire and Astro",
   "type": "module",
   "scripts": {

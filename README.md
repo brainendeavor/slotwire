@@ -45,7 +45,7 @@ When building modern websites with Astro and a Headless CMS (SonicJS, Strapi, Sa
 slotwire/
 ├── packages/
 │   ├── core/           # @slotwire/core: Schema contracts, archetypes, navigation, blueprint generator & validators
-│   ├── astro/          # astro-slotwire: Astro integration, <SlotWire />, Ghost slots, HUD & Pre-Create Cloner
+│   ├── astro/          # @slotwire/astro: Astro integration, <SlotWire />, Ghost slots, HUD & Pre-Create Cloner
 │   ├── sonicjs/        # @slotwire/sonicjs: SonicJS plugin for automated D1 collections & draft scaffolding
 │   └── cli/            # @slotwire/cli: Terminal auditor, gap matrix scanner, and pre-deploy validation
 ```
@@ -58,7 +58,7 @@ slotwire/
 
 ```bash
 # In your Astro project
-npm install @slotwire/core astro-slotwire
+npm install @slotwire/core @slotwire/astro
 ```
 
 ### 2. Define Your Content Contract & Archetypes
@@ -125,7 +125,7 @@ export default defineContract({
 ```javascript
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
-import { slotwire } from 'astro-slotwire';
+import { slotwire } from '@slotwire/astro';
 import slotwireConfig from './slotwire.config.js';
 
 // Staging compiles to dynamic SSR Worker; Production compiles to 100% static SSG
@@ -145,7 +145,7 @@ export default defineConfig({
 ```astro
 ---
 // src/layouts/BaseLayout.astro
-import AssistBubble from "astro-slotwire/AssistBubble.astro";
+import AssistBubble from "@slotwire/astro/AssistBubble.astro";
 ---
 
 <!doctype html>
@@ -162,7 +162,7 @@ import AssistBubble from "astro-slotwire/AssistBubble.astro";
 
 ```astro
 ---
-import SlotWire from "astro-slotwire/SlotWire.astro";
+import SlotWire from "@slotwire/astro/SlotWire.astro";
 import { getProjects } from "@/lib/cms";
 
 const projects = await getProjects();
@@ -206,7 +206,7 @@ npx slotwire scan
 - [x] **Universal Pluggable CMS Adapters** (SonicJS, Strapi, Payload, Directus, Keystatic, Decap)
 - [x] **Zero-JS Semantic Production Tagging & Ticketing Bridge**
 - [x] `@slotwire/sonicjs` Cloudflare D1 Scaffolding Plugin
-- [x] `astro-slotwire` Integration, Ghost Slots & Interactive Checklist HUD
+- [x] `@slotwire/astro` Integration, Ghost Slots & Interactive Checklist HUD
 - [ ] **Astro Content Layer Native Loaders** (`slotwireLoader()`)
 - [ ] **Astro Dev Toolbar Interactive App Extension**
 

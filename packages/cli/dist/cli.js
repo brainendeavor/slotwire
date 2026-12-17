@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import * as fs from 'node:fs/promises';
+import { SLOTWIRE_VERSION } from '@slotwire/core';
 import { scanHtmlDirectory } from './scanner.js';
 import { formatConsoleReport, exportJsonReport } from './report.js';
 export async function runCli(argv = process.argv.slice(2)) {
@@ -9,7 +10,7 @@ export async function runCli(argv = process.argv.slice(2)) {
         return 0;
     }
     if (command === '--version' || command === '-v') {
-        console.log('slotwire-cli v0.1.0');
+        console.log(`@slotwire/cli v${SLOTWIRE_VERSION}`);
         return 0;
     }
     switch (command) {
