@@ -19,21 +19,21 @@ export interface Props {
 
 const resolvedProvider =
   propProvider ||
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_PROVIDER) ||
   (typeof process !== 'undefined' && process.env?.CMS_PROVIDER) ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_PROVIDER) ||
   'slottd';
 
 const resolvedApiUrl =
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL) ||
-  (typeof process !== 'undefined' && process.env?.CMS_API_URL);
+  (typeof process !== 'undefined' && process.env?.CMS_API_URL) ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL);
 
 const defaultAdminUrl =
   resolvedApiUrl ? `${resolvedApiUrl.replace(/\/+$/, '')}/admin` : '/admin';
 
 const adminUrl =
   propAdminUrl ||
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_ADMIN_URL) ||
   (typeof process !== 'undefined' && process.env?.CMS_ADMIN_URL) ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_ADMIN_URL) ||
   defaultAdminUrl;
 
 const provider = resolvedProvider;

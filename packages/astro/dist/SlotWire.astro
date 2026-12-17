@@ -68,15 +68,15 @@ const siteId =
 
 const resolvedProvider =
   propProvider ||
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_PROVIDER) ||
   (typeof process !== 'undefined' && process.env?.CMS_PROVIDER) ||
   globalCms?.provider ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_PROVIDER) ||
   'wordpress';
 
 const resolvedApiUrl =
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL) ||
   (typeof process !== 'undefined' && process.env?.CMS_API_URL) ||
   globalCms?.apiUrl ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL) ||
   (import.meta.env.DEV ? 'http://127.0.0.1:8787' : undefined);
 
 const defaultAdminUrl =
@@ -86,9 +86,9 @@ const defaultAdminUrl =
 
 const adminUrl =
   propAdminUrl ||
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_ADMIN_URL) ||
   (typeof process !== 'undefined' && process.env?.CMS_ADMIN_URL) ||
   globalCms?.adminUrl ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_ADMIN_URL) ||
   defaultAdminUrl;
 
 const provider = resolvedProvider;

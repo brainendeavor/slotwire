@@ -24,9 +24,9 @@ const resolvedProvider =
   'slottd';
 
 const resolvedApiUrl =
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL) ||
   (typeof process !== 'undefined' && process.env?.CMS_API_URL) ||
   globalConfig?.cms?.apiUrl ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL) ||
   (import.meta.env.DEV ? 'http://127.0.0.1:8787' : undefined);
 
 const defaultAdminUrl =
@@ -36,16 +36,16 @@ const defaultAdminUrl =
 
 const adminUrl =
   propAdminUrl ||
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_ADMIN_URL) ||
   (typeof process !== 'undefined' && process.env?.CMS_ADMIN_URL) ||
   globalConfig?.cms?.adminUrl ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_ADMIN_URL) ||
   defaultAdminUrl;
 
 const siteId =
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_SITE_ID) ||
   (typeof process !== 'undefined' && process.env?.CMS_SITE_ID) ||
   globalConfig?.siteId ||
   globalConfig?.cms?.siteId ||
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_SITE_ID) ||
   (typeof Astro !== 'undefined' && Astro.site ? new URL(Astro.site).hostname : undefined);
 
 const resolvedEditor =
@@ -96,24 +96,25 @@ if (session && session.route === Astro.url.pathname) {
   ssrSlots = Array.from(session.slots);
   ssrSlotCount = ssrSlots.length;
 
-  const resolvedApiUrl =
-    (typeof import.meta !== 'undefined' && (import.meta as any).env?.CMS_API_URL) ||
-    (typeof process !== 'undefined' && process.env?.CMS_API_URL) ||
-    'http://localhost:8787';
+  const telemetryApiUrl =
+    resolvedApiUrl ||
+    (isDev ? 'http://localhost:8787' : undefined);
 
   // Inform SlottD CMS in background of completed page render boundary (fire & forget)
-  fetch(`${resolvedApiUrl.replace(/\/+$/, '')}/ext/telemetry/page-boundary`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      route: session.route,
-      slotCount: ssrSlotCount,
-      slots: ssrSlots,
-      populatedCount: session.populatedSlots.size,
-      missingCount: session.missingSlots.size,
-      renderMs: ssrRenderMs,
-    }),
-  }).catch(() => {});
+  if (telemetryApiUrl) {
+    fetch(`${telemetryApiUrl.replace(/\/+$/, '')}/ext/telemetry/page-boundary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        route: session.route,
+        slotCount: ssrSlotCount,
+        slots: ssrSlots,
+        populatedCount: session.populatedSlots.size,
+        missingCount: session.missingSlots.size,
+        renderMs: ssrRenderMs,
+      }),
+    }).catch(() => {});
+  }
 
   g.__slotwire_session = undefined;
 }
