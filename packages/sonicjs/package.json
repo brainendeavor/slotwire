@@ -1,6 +1,6 @@
 {
   "name": "@slotwire/sonicjs",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "SonicJS CMS plugin and collection scaffolder for SlotWire contracts",
   "main": "./dist/index.js",
@@ -18,7 +18,7 @@
     "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {
-    "@slotwire/core": "file:../core",
+    "@slotwire/core": "^0.4.0",
     "hono": "^4.6.0"
   },
   "peerDependencies": {

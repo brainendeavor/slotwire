@@ -4,6 +4,14 @@ All notable changes to **SlotWire** (`@slotwire/core`, `@slotwire/astro`, `@slot
 
 > WordPress companion plugin releases are tracked independently under `wp-plugin-v*` tags and `plugins/wordpress/CHANGELOG.md`.
 
+## [v0.4.0] - 2026-12-17
+
+### Fixes
+- fix(astro): prefer process.env and SlotWireConfig over import.meta.env for CMS URLs (4c008fe)
+
+### Performance
+- perf(astro): split editing CSS/JS into lazy-loaded tier for production builds (8b319c2)
+
 ## [v0.3.0] - 2026-12-06
 
 ### Features
